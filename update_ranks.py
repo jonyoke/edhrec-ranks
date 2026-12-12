@@ -10,6 +10,8 @@ import json
 import re
 import time
 import urllib.request
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 BASE = "https://json.edhrec.com/pages/"
 FIRST = "commanders/year.json"  # past-2-years list, same as edhrec.com/commanders
@@ -60,9 +62,14 @@ def main():
                 seen.add(k)
                 rows.append([k, c.get("rank"), name, c.get("num_decks")])
 
+    # Timestamp row (Denver time) so the sheet can show when this file was built.
+    # Its key can never collide with a commander, since real keys are only a-z/0-9.
+    stamp = datetime.now(ZoneInfo("America/Denver")).strftime("%Y-%m-%d %H:%M:%S")
+
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["key", "rank", "name", "decks"])
+        w.writerow(["__updated__", stamp, "CSV last updated (Denver time)", len(cards)])
         w.writerows(rows)
     print(f"Wrote {len(rows)} rows from {len(cards)} commanders")
 
